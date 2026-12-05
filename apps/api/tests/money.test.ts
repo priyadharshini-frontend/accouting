@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";import {Money} from "../src/common/utils/money";
+describe("Money",()=>{it("converts major units to integer halalas",()=>expect(Money.fromMajor("12.34")).toBe(1234));it("formats halalas",()=>expect(Money.toMajor(999)).toBe("9.99"));it("calculates VAT with integer rounding",()=>expect(Money.tax(10001,1500)).toBe(1500));it("rejects more than two decimals",()=>expect(()=>Money.fromMajor("1.001")).toThrow());});

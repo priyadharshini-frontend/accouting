@@ -1,0 +1,22 @@
+{
+  "appName": "Ledgerline",
+  "dashboard": "Dashboard",
+  "sales": "Sales",
+  "purchases": "Purchases",
+  "banking": "Banking",
+  "accountant": "Accountant",
+  "reports": "Reports",
+  "receivables": "Receivables",
+  "payables": "Payables",
+  "cash": "Cash and bank",
+  "profit": "Net profit",
+  "incomeExpense": "Income vs expenses",
+  "welcome": "Welcome to Ledgerline",
+  "signIn": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "logout": "Log out",
+  "language": "العربية",
+  "contacts": "Contacts",
+  "items": "Products & services"
+}

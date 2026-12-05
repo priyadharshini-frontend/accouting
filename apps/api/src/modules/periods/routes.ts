@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { z } from "zod";
+import { authenticate } from "../../common/middleware/auth";
+import { allowRoles } from "../../common/middleware/rbac";
+import { asyncHandler } from "../../common/utils/asyncHandler";
+import { validate } from "../../common/middleware/validate";
+import { AccountingPeriod } from "../accounting/models";
+import { ConflictError, NotFoundError } from "../../common/errors/AppError";
+import { auditService } from "../audit/service";
+export const periodRoutes = Router(); periodRoutes.use(authenticate);
+const periodSchema=z.object({name:z.string().trim().min(1).max(120),start:z.string().date(),end:z.string().date()}).refine(v=>v.end>=v.start,{path:["end"],message:"Period end must be on or after its start date"});
+periodRoutes.get("/",asyncHandler(async(req,res)=>res.json({success:true,data:await AccountingPeriod.find({organizationId:req.user!.organizationId}).sort({start:-1}).lean()})));
+periodRoutes.post("/",allowRoles("Owner","Admin","Accountant"),validate(z.object({body:periodSchema,params:z.object({}).passthrough(),query:z.object({}).passthrough()})),asyncHandler(async(req,res)=>{const {start,end}=req.body;const overlap=await AccountingPeriod.findOne({organizationId:req.user!.organizationId,start:{$lte:new Date(end)},end:{$gte:new Date(start)}});if(overlap)throw new ConflictError("Accounting period overlaps an existing period");const data=await AccountingPeriod.create({organizationId:req.user!.organizationId,...req.body,start:new Date(start),end:new Date(end)});await auditService.appendBestEffort({organizationId:req.user!.organizationId,userId:req.user!.id,action:"period.created",entity:"AccountingPeriod",entityId:data._id,after:{name:data.name,start:data.start,end:data.end}});res.status(201).json({success:true,data});}));
+periodRoutes.post("/:id/close",allowRoles("Owner","Admin"),asyncHandler(async(req,res)=>{const period=await AccountingPeriod.findOneAndUpdate({_id:req.params.id,organizationId:req.user!.organizationId,closed:false},{$set:{closed:true}},{new:true});if(!period)throw new NotFoundError("Open accounting period not found");await auditService.appendBestEffort({organizationId:req.user!.organizationId,userId:req.user!.id,action:"period.closed",entity:"AccountingPeriod",entityId:period._id,after:{closed:true}});res.json({success:true,data:period});}));

@@ -1,0 +1,1 @@
+import {Item} from "./model";export const itemRepository={list:(org:string)=>Item.find({organizationId:org}).sort({name:1}).lean(),create:(org:string,data:Record<string,unknown>)=>Item.create({organizationId:org,...data})};

@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { z } from "zod";
+import { authenticate } from "../../common/middleware/auth";
+import { allowRoles } from "../../common/middleware/rbac";
+import { asyncHandler } from "../../common/utils/asyncHandler";
+import { validate } from "../../common/middleware/validate";
+import { receiptService } from "./payments";
+const receiptSchema = z.object({ contactId: z.string().min(1), date: z.string().date(), amount: z.number().int().positive().safe(), reference: z.string().max(100).optional(), idempotencyKey: z.string().min(8).max(100).optional(), allocations: z.array(z.object({ invoiceId: z.string().min(1), amount: z.number().int().positive().safe() })).min(1).max(100) });
+export const paymentRoutes = Router(); paymentRoutes.use(authenticate);
+paymentRoutes.get("/receipts", asyncHandler(async (req, res) => res.json({ success: true, data: await receiptService.list(req.user!.organizationId) })));
+paymentRoutes.post("/receipts", allowRoles("Owner", "Admin", "Accountant"), validate(z.object({ body: receiptSchema, params: z.object({}).passthrough(), query: z.object({}).passthrough() })), asyncHandler(async (req, res) => res.status(201).json({ success: true, data: await receiptService.receive(req.user!.organizationId, req.user!.id, req.body) })));

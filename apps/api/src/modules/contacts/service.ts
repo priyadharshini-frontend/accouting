@@ -1,0 +1,1 @@
+import {contactRepository} from "./repository";export const contactService={list:(org:string)=>contactRepository.list(org),create:(org:string,data:Record<string,unknown>)=>contactRepository.create(org,data)};

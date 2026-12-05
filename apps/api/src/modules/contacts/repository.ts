@@ -1,0 +1,1 @@
+import {Contact} from "./model";export const contactRepository={list:(org:string)=>Contact.find({organizationId:org}).sort({name:1}).lean(),create:(org:string,data:Record<string,unknown>)=>Contact.create({organizationId:org,...data})};

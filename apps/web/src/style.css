@@ -1,0 +1,5 @@
+:root{font-family:Inter,system-ui,sans-serif;color:#15263b;background:#f5f7fb}.sidebar{width:250px;background:#10243a;flex-shrink:0}.sidebar h3{font-size:1.25rem;font-weight:700}.nav-item-link{display:block;color:#c6d2df;text-decoration:none;padding:.8rem 1rem;border-radius:.65rem;margin:.2rem 0}.nav-item-link:hover,.nav-item-link.active{background:#24425f;color:#fff}.metric-card,.card{border:1px solid #e7ebf1;border-radius:1rem;box-shadow:0 4px 18px rgba(25,45,70,.035)}.chart-placeholder{height:230px;background:linear-gradient(180deg,#f8fbff,#fff);border-radius:.75rem;gap:10px}.chart-bar{width:5%;background:linear-gradient(180deg,#2d8cda,#72b5e7);border-radius:6px 6px 0 0;min-height:8px}@media(max-width:700px){.sidebar{width:78px;padding:.5rem!important}.sidebar h3{font-size:0;overflow:hidden}.sidebar h3:first-letter{font-size:1.2rem}.nav-item-link{font-size:0;text-align:center}.nav-item-link:first-letter{font-size:1rem}}
+
+@media print {
+  body { background: #fff !important; }
+}

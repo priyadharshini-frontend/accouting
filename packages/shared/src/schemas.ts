@@ -1,0 +1,13 @@
+import { z } from "zod";
+export const registerSchema = z.object({ organizationName:z.string().min(2).max(120), name:z.string().min(2).max(100), email:z.string().email(), password:z.string().min(12).max(128) });
+export const loginSchema = z.object({ email:z.string().email(), password:z.string().min(1) });
+export const contactSchema = z.object({ name:z.string().trim().min(1).max(160), type:z.enum(["customer","vendor","both"]), email:z.string().email().optional(), vatNumber:z.string().max(30).optional(), phone:z.string().max(40).optional(), address:z.string().max(500).optional() });
+export const itemSchema = z.object({ name:z.string().min(1).max(160), type:z.enum(["product","service"]), unitPrice:z.number().int().nonnegative(), taxRateBps:z.number().int().min(0).max(10000).default(1500) });
+export const documentLineSchema = z.object({description:z.string().trim().min(1).max(300),quantity:z.number().int().positive(),unitPrice:z.number().int().nonnegative().safe(),taxRateBps:z.number().int().min(0).max(10000).default(1500)});
+const documentSchema = z.object({contactId:z.string().min(1),issueDate:z.string().date(),dueDate:z.string().date(),lines:z.array(documentLineSchema).min(1).max(100),idempotencyKey:z.string().min(8).max(100).optional()}).refine(value=>value.dueDate>=value.issueDate,{path:["dueDate"],message:"Due date must be on or after issue date"}).refine(value=>value.lines.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0)>0,{path:["lines"],message:"Document total must be greater than zero"});
+export const invoiceSchema = documentSchema;
+export const billSchema = documentSchema;
+export const journalSchema = z.object({date:z.string().date(),memo:z.string().trim().min(1).max(500),lines:z.array(z.object({accountCode:z.string().trim().min(1).max(32),debit:z.number().int().nonnegative().safe(),credit:z.number().int().nonnegative().safe(),contactId:z.string().optional(),description:z.string().trim().max(300).optional()})).min(2).max(100)});
+export const bankAccountSchema = z.object({name:z.string().trim().min(1).max(120),accountNumber:z.string().trim().max(80).optional(),openingBalance:z.number().int().nonnegative().safe().default(0)});
+export const bankTransactionSchema = z.object({bankAccountId:z.string().min(1),date:z.string().date(),description:z.string().trim().min(1).max(240),direction:z.enum(["inflow","outflow"]),amount:z.number().int().positive().safe(),accountCode:z.string().min(1)});
+export const accountingPeriodSchema = z.object({name:z.string().trim().min(1).max(120),start:z.string().date(),end:z.string().date()}).refine(value=>value.end>=value.start,{path:["end"],message:"Period end must be on or after its start date"});

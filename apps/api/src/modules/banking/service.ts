@@ -1,0 +1,1 @@
+import {BankAccount,BankTransaction} from "./model";export const bankingService={accounts:(organizationId:string)=>BankAccount.find({organizationId}).lean(),transactions:(organizationId:string)=>BankTransaction.find({organizationId}).sort({date:-1}).limit(100).lean()};

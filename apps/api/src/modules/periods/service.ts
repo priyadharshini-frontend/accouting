@@ -1,0 +1,1 @@
+import {AccountingPeriod} from "../accounting/models";export const periodService={list:(organizationId:string)=>AccountingPeriod.find({organizationId}).sort({start:-1}).lean(),close:async(organizationId:string,id:string)=>AccountingPeriod.findOneAndUpdate({_id:id,organizationId},{$set:{closed:true}},{new:true})};

@@ -1,0 +1,3 @@
+import React from "react";import ReactDOM from "react-dom/client";import "bootstrap/dist/css/bootstrap.min.css";import "./style.css";import "./lib/i18n";import {Providers} from "./app/providers";import {AppRouter} from "./app/router";
+class ErrorBoundary extends React.Component<React.PropsWithChildren, {failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}render(){return this.state.failed?<div className="container py-5"><h1>Something went wrong</h1><button className="btn btn-primary" onClick={()=>location.reload()}>Reload</button></div>:this.props.children;}}
+ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><ErrorBoundary><Providers><AppRouter/></Providers></ErrorBoundary></React.StrictMode>);

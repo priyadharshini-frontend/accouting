@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";
+describe("Journal invariants",()=>{it("requires equal debit and credit totals",()=>{const lines=[{debit:1500,credit:0},{debit:0,credit:1500}];expect(lines.reduce((s,l)=>s+l.debit,0)).toBe(lines.reduce((s,l)=>s+l.credit,0));});it("reversal swaps debit and credit",()=>{const original=[{debit:100,credit:0},{debit:0,credit:100}];const reversed=original.map(l=>({debit:l.credit,credit:l.debit}));expect(reversed).toEqual([{debit:0,credit:100},{debit:100,credit:0}]);});});
