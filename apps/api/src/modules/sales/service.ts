@@ -6,16 +6,58 @@ export class SalesService{
 }
 return output;}
  async void(org:string,id:string){const invoice=await Invoice.findOne({_id:id,organizationId:org});if(!invoice)throw new NotFoundError("Invoice not found");if(invoice.status!=="draft")throw new ConflictError("Posted invoices must be reversed, not voided");invoice.status="void";await invoice.save();return invoice;}
- async get(org:string,id:string){
-  if(!mongoose.isValidObjectId(id))throw new NotFoundError("Invoice not found");
-  const invoice=await Invoice.findOne({_id:id,organizationId:org}).lean();
-  if(!invoice)throw new NotFoundError("Invoice not found");
-  const [customer,organization]=await Promise.all([
-   invoice.contactId?Contact.findOne({_id:invoice.contactId,organizationId:org}).select("name email phone address vatNumber").lean():null,
-   Organization.findById(org).select("name address phone vatNumber currency").lean()
+//  async get(org:string,id:string){
+//   if(!mongoose.isValidObjectId(id))throw new NotFoundError("Invoice not found");
+//   const invoice=await Invoice.findOne({_id:id,organizationId:org}).lean();
+//   if(!invoice)throw new NotFoundError("Invoice not found");
+//   const [customer,organization]=await Promise.all([
+//    invoice.contactId?Contact.findOne({_id:invoice.contactId,organizationId:org}).select("name email phone address vatNumber").lean():null,
+//    Organization.findById(org).select("name address phone vatNumber currency").lean()
+//   ]);
+//   return {invoice,customer,organization};
+//  }
+
+
+async get(org: string, id: string) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new NotFoundError("Invoice not found");
+  }
+
+  const invoice = (await Invoice.findOne({
+    _id: id,
+    organizationId: org
+  }).lean().exec()) as unknown as (
+    Record<string, unknown> & {
+      contactId?: mongoose.Types.ObjectId | string | null;
+    }
+  ) | null;
+
+  if (!invoice) {
+    throw new NotFoundError("Invoice not found");
+  }
+
+  const [customer, organization] = await Promise.all([
+    invoice.contactId
+      ? Contact.findOne({
+          _id: invoice.contactId,
+          organizationId: org
+        })
+          .select("name email phone address vatNumber")
+          .lean()
+      : null,
+
+    Organization.findById(org)
+      .select("name address phone vatNumber currency")
+      .lean()
   ]);
-  return {invoice,customer,organization};
- }
+
+  return {
+    invoice,
+    customer,
+    organization
+  };
+}
+
  async list(org:string){return Invoice.find({organizationId:org}).sort({createdAt:-1}).limit(100).lean();}
 }
 export const salesService=new SalesService();
